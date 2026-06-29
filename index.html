@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>시차와 거리의 관계 실험실</title>
+  <style>
+    body {
+      font-family: 'Malgun Gothic', 'Apple SD Gothic Neo', sans-serif;
+      padding: 10px;
+      background-color: #f5f6f7;
+      color: #333;
+      margin: 0;
+    }
+    .container {
+      width: 100%;
+      max-width: 500px;
+      margin: 0 auto;
+      box-sizing: border-box;
+    }
+    .board {
+      width: 500px;
+      height: 120px;
+      border: 3px solid #333;
+      background-color: #2e5c32; 
+      position: relative;
+      margin: 15px auto;
+      border-radius: 6px;
+      box-sizing: border-box;
+    }
+    .ruler-container {
+      position: absolute;
+      top: 15px;
+      left: 20px;
+      width: 460px;
+      height: 45px;
+      background-color: #fff9c4; 
+      border: 2px solid #f57f17;
+      border-radius: 4px;
+      box-sizing: border-box;
+    }
+    .ruler-marks {
+      display: flex;
+      justify-content: space-between;
+      width: 100%;
+      height: 100%;
+      position: relative;
+    }
+    .mark {
+      position: relative;
+      width: 2px;
+      height: 15px;
+      background-color: #333;
+    }
+    .mark-center {
+      position: absolute;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 2px;
+      height: 22px;
+      background-color: #d32f2f;
+      top: 0;
+    }
+    .mark-text {
+      position: absolute;
+      top: 18px;
+      font-size: 11px;
+      font-weight: bold;
+      color: #222;
+      width: 40px;
+      text-align: center;
+      left: 50%;
+      transform: translateX(-50%);
+    }
+    .pencil {
+      width: 8px;
+      height: 50px;
+      background-color: #ff9800;
+      position: absolute;
+      bottom: 0;
+      left: 250px; 
+      transform: translateX(-50%);
+      border-radius: 2px 2px 0 0;
+      transition: left 0.2s ease-out;
+      z-index: 10;
+    }
+    .pencil-tip {
+      position: absolute;
+      top: -10px;
+      left: 0;
+      width: 0;
+      height: 0;
+      border-bottom: 10px solid #ff9800;
+      border-left: 4px solid transparent;
+      border-right: 4px solid transparent;
+    }
+    .panel {
+      background: white;
+      border-radius: 8px;
+      padding: 15px;
+      margin-bottom: 15px;
+      border: 1px solid #e0e0e0;
+      box-sizing: border-box;
+    }
+    h3 { margin-top: 0; margin-bottom: 12px; font-size: 16px; color: #111; }
+    .slider-labels {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 8px;
+    }
+    .slider-labels span {
+      font-weight: bold;
+      font-size: 13px;
+      color: #555;
+    }
+    .slider-wrapper {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    input[type=range] {
+      flex: 1;
+      margin: 0 10px;
+    }
+    .current-value {
+      text-align: center;
+      font-size: 15px;
+      font-weight: bold;
+      color: #007bff;
+      margin-top: 8px;
+    }
+    .btn-container {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 15px;
+      width: 100%;
+    }
+    .btn-action {
+      flex: 1;
+      padding: 14px 0;
+      font-size: 13px;
+      font-weight: bold;
+      background-color: #f8f9fa;
+      border: 1px solid #ccc;
+      border-radius: 5px;
+      text-align: center;
+      cursor: pointer;
+    }
+    .btn-left { border-left: 5px solid #ff5722; color: #333; }
+    .btn-right { border-right: 5px solid #4caf50; color: #333; }
+    .btn-reset { background-color: #6c757d; color: white; border: none; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: center;
+      font-size: 13px;
+      table-layout: fixed;
+    }
+    th, td {
+      border: 1px solid #ddd;
+      padding: 8px 4px;
+    }
+    th { background-color: #f8f9fa; }
+    .table-input {
+      width: 95%;
+      text-align: center;
+      padding: 5px 0;
+      font-size: 12px;
+      font-weight: bold;
+      border: 1px solid #bbb;
+      border-radius: 4px;
+      background-color: #fffde7;
+      box-sizing: border-box;
+    }
+    .btn-submit {
+      width: 100%;
+      background-color: #007bff;
+      color: white;
+      border: none;
+      padding: 14px 0;
+      font-size: 16px;
+      font-weight: bold;
+      margin-top: 15px;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+    .quiz-container { display: none; margin-top: 5px; }
+    .quiz-item {
+      background-color: #fdfffe;
+      border-left: 4px solid #28a745;
+      padding: 14px;
+      margin-bottom: 12px;
+      border-radius: 0 6px 6px 0;
+      font-size: 14px;
+      line-height: 1.8;
+    }
+    .radio-group { margin-left: 5px; font-weight: bold; }
+    .radio-group label { margin-right: 10px; cursor: pointer; display: inline-block; }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <div style="text-align: center; margin-bottom: 15px;">
+    <h2 style="margin: 0 0 5px 0; font-size: 19px;">🔭 시차와 거리의 관계 실험실</h2>
+    <p style="margin: 0; color: #666; font-size: 13px;">실험 조작 후 결과 표를 확인하고 탐구 문제를 풀어보세요.</p>
+  </div>
+  
+  <div class="board">
+    <div class="ruler-container">
+      <div class="ruler-marks">
+        <div class="mark"><span class="mark-text">0cm</span></div>
+        <div class="mark"><span class="mark-text">20</span></div>
+        <div class="mark"><span class="mark-text">40</span></div>
+        <div class="mark"><span class="mark-text">60</span></div>
+        <div class="mark"><span class="mark-text">80</span></div>
+        <div class="mark"><span class="mark-text">100</span></div>
+        <div class="mark"><span class="mark-text">120</span></div>
+        <div class="mark"><span class="mark-text" style="width:50px;">140cm</span></div>
+        <div class="mark-center"><span class="mark-text" style="color: #d32f2f; top: 25px; width:60px;">70(중앙)</span></div>
+      </div>
+    </div>
+    <div id="pencil" class="pencil"><div class="pencil-tip"></div></div>
+  </div>
+
+  <div class="panel">
+    <h3>⚙️ 실험 조작</h3>
+    <div class="slider-labels">
+      <span>[👈 가까움] 10cm</span>
+      <span>50cm [멀어짐 👉]</span>
+    </div>
+    <div class="slider-wrapper">
+      <span>10cm</span>
+      <input type="range" id="distanceRange" min="10" max="50" value="30" oninput="updateDistanceDisplay()">
+      <span>50cm</span>
+    </div>
+    <div class="current-value">
+      현재 연필과의 거리: <span id="distanceValue">30</span>cm
+    </div>
+    
+    <div class="btn-container">
+      <button class="btn-action btn-left" onclick="lookFrom('left')">👁️ 왼쪽 눈 보기</button>
+      <button class="btn-action btn-right" onclick="lookFrom('right')">👁️ 오른쪽 눈 보기</button>
+      <button class="btn-action btn-reset" onclick="resetExperiment()">🔄 다시하기</button>
+    </div>
+  </div>
+
+  <div class="panel">
+    <h3>📊 실험 결과 기록 표</h3>
+    <table>
+      <thead>
+        <tr>
+          <th style="width: 38%;">구분 (거리 설정)</th>
+          <th style="width: 31%;">👁️ 왼쪽 눈<br>이동 거리</th>
+          <th style="width: 31%;">👁️ 오른쪽 눈<br>이동 거리</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td style="font-weight: bold; color: #d32f2f;">팔 구부림<br>(10~25cm)</td>
+          <td><input type="text" id="record-close-left" class="table-input" readonly value="대기"></td>
+          <td><input type="text" id="record-close-right" class="table-input" readonly value="대기"></td>
+        </tr>
+        <tr>
+          <td style="font-weight: bold; color: #1976d2;">팔 쭉 폄<br>(26~50cm)</td>
+          <td><input type="text" id="record-far-left" class="table-input" readonly value="대기"></td>
+          <td><input type="text" id="record-far-right" class="table-input" readonly value="대기"></td>
+        </tr>
+      </tbody>
+    </table>
+    
+    <button class="btn-submit" onclick="submitResults()">📤 결과 제출하기</button>
+  </div>
+
+  <div id="quizSection" class="panel quiz-container">
+    <h3>📝 탐구 생각해보기</h3>
+    <p style="font-size: 12px; color:#666; margin-top:-5px; margin-bottom:15px;">* 질문을 읽고 알맞은 정답에 체크해 보세요.</p>
+    <div class="quiz-item">
+      <strong>Q1. 팔을 구부렸을 때와 폈을 때 중 시차가 더 크게 나타나는 때는?</strong><br>
+      정답: 팔을 
+      <span class="radio-group">
+        <label><input type="radio" name="q1" value="구부렸"> 구부렸</label>
+        <label><input type="radio" name="q1" value="폈"> 폈</label>
+      </span>
+      을 때 시차가 더 크게 나타난다.
+    </div>
+    <div class="quiz-item">
+      <strong>Q2. 관측자와 물체 사이의 거리에 따라 시차는 어떻게 변하는가?</strong><br>
+      정답: 관측자와 물체가 멀어질수록 시차는 점점 
+      <span class="radio-group">
+        <label><input type="radio" name="q2" value="커"> 커</label>
+        <label><input type="radio" name="q2" value="작아"> 작아</label>
+      </span>
+      진다.
+    </div>
+    <button style="width:100%; background-color:#28a745; color:white; border:none; padding:12px; font-weight:bold; border-radius:5px;" onclick="checkQuizAnswers()">정답 확인하기</button>
+    <div id="quizResultText" style="text-align:center; margin-top:10px; font-size:15px; font-weight:bold; display:none;"></div>
+  </div>
+
+</div>
+
+<script>
+  var CENTER_PX = 250;
+
+  function updateDistanceDisplay() {
+    var distance = document.getElementById('distanceRange').value;
+    document.getElementById('distanceValue').innerText = distance;
+    document.getElementById('pencil').style.left = CENTER_PX + "px";
+  }
+
+  function lookFrom(eye) {
+    var distance = parseInt(document.getElementById('distanceRange').value, 10);
+    var pencil = document.getElementById('pencil');
+    
+    var shiftPx = Math.round(750 / distance);
+    if(shiftPx > 110) shiftPx = 110; 
+
+    var finalLeftPx = (eye === 'left') ? (CENTER_PX + shiftPx) : (CENTER_PX - shiftPx);
+    pencil.style.left = finalLeftPx + 'px';
+
+    var movedCm = (shiftPx * 0.32).toFixed(1);
+    var resultString = (eye === 'left' ? "오른쪽 " : "왼쪽 ") + movedCm + "cm";
+
+    if (distance <= 25) { 
+      if (eye === 'left') document.getElementById('record-close-left').value = resultString;
+      else document.getElementById('record-close-right').value = resultString;
+    } else { 
+      if (eye === 'left') document.getElementById('record-far-left').value = resultString;
+      else document.getElementById('record-far-right').value = resultString;
+    }
+  }
+
+  function resetExperiment() {
+    document.getElementById('distanceRange').value = 30;
+    document.getElementById('distanceValue').innerText = "30";
+    document.getElementById('pencil').style.left = CENTER_PX + "px";
+    document.getElementById('record-close-left').value = "대기";
+    document.getElementById('record-close-right').value = "대기";
+    document.getElementById('record-far-left').value = "대기";
+    document.getElementById('record-far-right').value = "대기";
+    document.getElementById('quizSection').style.display = 'none';
+    document.getElementById('quizResultText').style.display = 'none';
+    
+    var r1 = document.getElementsByName('q1');
+    var r2 = document.getElementsByName('q2');
+    for(var i=0; i<r1.length; i++) r1[i].checked = false;
+    for(var j=0; j<r2.length; j++) r2[j].checked = false;
+  }
+
+  function submitResults() {
+    document.getElementById('quizSection').style.display = 'block';
+  }
+
+  function checkQuizAnswers() {
+    var resultText = document.getElementById('quizResultText');
+    var q1Value = ""; var q2Value = "";
+    var r1 = document.getElementsByName('q1');
+    var r2 = document.getElementsByName('q2');
+    
+    for(var i=0; i<r1.length; i++) { if(r1[i].checked) q1Value = r1[i].value; }
+    for(var j=0; j<r2.length; j++) { if(r2[j].checked) q2Value = r2[j].value; }
+    
+    if (q1Value === "" || q2Value === "") {
+      alert("모든 문항의 정답을 하나씩 체크해 주세요!");
+      return;
+    }
+    resultText.style.display = 'block';
+    if (q1Value === "구부렸" && q2Value === "작아") {
+      resultText.style.color = '#28a745';
+      resultText.innerText = '🎉 정답입니다! 물체가 가까울수록(팔을 구부렸을 때) 이동 거리가 더 크고, 멀어질수록 이동 거리는 점점 작아집니다.';
+    } else {
+      resultText.style.color = '#dc3545';
+      resultText.innerText = '❌ 틀린 문항이 있습니다. 실험 결과 표의 cm 이동 거리를 비교해서 다시 골라보세요!';
+    }
+  }
+</script>
+</body>
+</html>
