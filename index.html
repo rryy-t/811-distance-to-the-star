@@ -195,8 +195,16 @@
       font-size: 14px;
       line-height: 1.8;
     }
-    .radio-group { margin-left: 5px; font-weight: bold; }
-    .radio-group label { margin-right: 10px; cursor: pointer; display: inline-block; }
+    .quiz-select {
+      font-size: 13px;
+      font-weight: bold;
+      padding: 3px 6px;
+      border: 1px solid #28a745;
+      border-radius: 4px;
+      background-color: #f0fff4;
+      color: #2e7d32;
+      cursor: pointer;
+    }
   </style>
 </head>
 <body>
@@ -275,26 +283,30 @@
 
   <div id="quizSection" class="panel quiz-container">
     <h3>📝 탐구 생각해보기</h3>
-    <p style="font-size: 12px; color:#666; margin-top:-5px; margin-bottom:15px;">* 질문을 읽고 알맞은 정답에 체크해 보세요.</p>
+    <p style="font-size: 12px; color:#666; margin-top:-5px; margin-bottom:15px;">* 괄호 안의 보기를 클릭하여 알맞은 정답을 선택해 보세요.</p>
+    
     <div class="quiz-item">
       <strong>Q1. 팔을 구부렸을 때와 폈을 때 중 시차가 더 크게 나타나는 때는?</strong><br>
       정답: 팔을 
-      <span class="radio-group">
-        <label><input type="radio" name="q1" value="구부렸"> 구부렸</label>
-        <label><input type="radio" name="q1" value="폈"> 폈</label>
-      </span>
-      을 때 시차가 더 크게 나타난다.
+      <select id="q1" class="quiz-select">
+        <option value="">-- 선택 --</option>
+        <option value="구부렸을 때">구부렸을 때</option>
+        <option value="폈을 때">폈을 때</option>
+      </select>
+      시차가 더 크게 나타난다.
     </div>
+
     <div class="quiz-item">
       <strong>Q2. 관측자와 물체 사이의 거리에 따라 시차는 어떻게 변하는가?</strong><br>
       정답: 관측자와 물체가 멀어질수록 시차는 점점 
-      <span class="radio-group">
-        <label><input type="radio" name="q2" value="커"> 커</label>
-        <label><input type="radio" name="q2" value="작아"> 작아</label>
-      </span>
-      진다.
+      <select id="q2" class="quiz-select">
+        <option value="">-- 선택 --</option>
+        <option value="커진다">커진다</option>
+        <option value="작아진다">작아진다</option>
+      </select>.
     </div>
-    <button style="width:100%; background-color:#28a745; color:white; border:none; padding:12px; font-weight:bold; border-radius:5px;" onclick="checkQuizAnswers()">정답 확인하기</button>
+
+    <button style="width:100%; background-color:#28a745; color:white; border:none; padding:12px; font-weight:bold; border-radius:5px; cursor:pointer;" onclick="checkQuizAnswers()">정답 확인하기</button>
     <div id="quizResultText" style="text-align:center; margin-top:10px; font-size:15px; font-weight:bold; display:none;"></div>
   </div>
 
@@ -342,10 +354,8 @@
     document.getElementById('quizSection').style.display = 'none';
     document.getElementById('quizResultText').style.display = 'none';
     
-    var r1 = document.getElementsByName('q1');
-    var r2 = document.getElementsByName('q2');
-    for(var i=0; i<r1.length; i++) r1[i].checked = false;
-    for(var j=0; j<r2.length; j++) r2[j].checked = false;
+    document.getElementById('q1').value = "";
+    document.getElementById('q2').value = "";
   }
 
   function submitResults() {
@@ -354,21 +364,18 @@
 
   function checkQuizAnswers() {
     var resultText = document.getElementById('quizResultText');
-    var q1Value = ""; var q2Value = "";
-    var r1 = document.getElementsByName('q1');
-    var r2 = document.getElementsByName('q2');
-    
-    for(var i=0; i<r1.length; i++) { if(r1[i].checked) q1Value = r1[i].value; }
-    for(var j=0; j<r2.length; j++) { if(r2[j].checked) q2Value = r2[j].value; }
+    var q1Value = document.getElementById('q1').value;
+    var q2Value = document.getElementById('q2').value;
     
     if (q1Value === "" || q2Value === "") {
-      alert("모든 문항의 정답을 하나씩 체크해 주세요!");
+      alert("모든 문항의 정답을 괄호 안에서 선택해 주세요!");
       return;
     }
+    
     resultText.style.display = 'block';
-    if (q1Value === "구부렸" && q2Value === "작아") {
+    if (q1Value === "구부렸을 때" && q2Value === "작아진다") {
       resultText.style.color = '#28a745';
-      resultText.innerText = '🎉 정답입니다! 물체가 가까울수록(팔을 구부렸을 때) 이동 거리가 더 크고, 멀어질수록 이동 거리는 점점 작아집니다.';
+      resultText.innerText = '🎉 정답입니다! 시차는 관측자와 물체 사이의 거리가 가까울수록 커지고, 멀수록 작아집니다.  ';
     } else {
       resultText.style.color = '#dc3545';
       resultText.innerText = '❌ 틀린 문항이 있습니다. 실험 결과 표의 cm 이동 거리를 비교해서 다시 골라보세요!';
